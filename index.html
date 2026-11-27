@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勿忘勿助 · 阅读与成长的分寸</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1c1410;
+    --ink-light: #4a3f35;
+    --paper: #faf6ef;
+    --paper-warm: #f5ede0;
+    --rust: #b05a2a;
+    --rust-light: #d4845a;
+    --sage: #7a8c6e;
+    --sage-light: #a8b89a;
+    --gold: #c49a3c;
+    --gold-light: #e8c878;
+    --blush: #d4967a;
+    --line: rgba(28,20,16,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* 纹理背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* Cover */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(176,90,42,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 10%, rgba(122,140,110,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(196,154,60,0.08) 0%, transparent 70%);
+  }
+
+  .cover-deco {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    opacity: 0.06;
+    background: repeating-linear-gradient(
+      -45deg,
+      #fff 0px,
+      #fff 1px,
+      transparent 1px,
+      transparent 20px
+    );
+  }
+
+  .cover-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover-circle:nth-child(1) { width: 500px; height: 500px; top: -150px; right: -100px; }
+  .cover-circle:nth-child(2) { width: 300px; height: 300px; bottom: 100px; right: 150px; border-color: rgba(196,154,60,0.15); }
+  .cover-circle:nth-child(3) { width: 180px; height: 180px; top: 40%; left: 5%; border-color: rgba(122,140,110,0.2); }
+
+  .cover-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .cover-label {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .cover-title {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    color: var(--gold-light);
+    display: block;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(15px, 2.5vw, 20px);
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-top: 16px;
+    margin-bottom: 50px;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .cover-line {
+    width: 60px;
+    height: 2px;
+    background: var(--rust-light);
+    margin-bottom: 50px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .cover-quote {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .cover-footer {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .cover-nav {
+    display: flex;
+    gap: 28px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .cover-scroll {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.2em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* Main content */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+  }
+
+  /* Pull quote / opener */
+  .opener {
+    margin-bottom: 80px;
+    padding: 50px 0;
+    border-top: 2px solid var(--rust);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .opener::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    color: var(--rust);
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    left: -20px;
+    line-height: 1;
+  }
+
+  .opener p {
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .opener em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 72px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--rust);
+    opacity: 0.2;
+    line-height: 1;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .section-title span {
+    display: block;
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    color: var(--rust-light);
+    letter-spacing: 0.3em;
+    margin-bottom: 4px;
+  }
+
+  .section p {
+    font-size: 16px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.95;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--rust);
+    padding: 24px 28px;
+    margin: 32px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .highlight p {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 0;
+    font-style: italic;
+  }
+
+  /* Quality grid / Seed types */
+  .qualities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .quality-card {
+    padding: 24px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .quality-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(28,20,16,0.08);
+    border-color: var(--rust-light);
+  }
+
+  .quality-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .quality-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .quality-desc {
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 48px -20px;
+    padding: 40px 40px;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pull-quote::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(176,90,42,0.3), transparent 60%);
+  }
+
+  .pull-quote p {
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.9);
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+
+  .pull-quote em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+
+  /* Special Dark section */
+  .alaya-section {
+    background: linear-gradient(135deg, #1c1410 0%, #2d2018 100%);
+    color: #fff;
+    padding: 48px 40px;
+    margin: 48px -20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alaya-section::after {
+    content: '勿助';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    font-weight: 700;
+    font-family: 'Noto Serif SC', serif;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+
+  .alaya-section .section-title {
+    color: #fff;
+  }
+
+  .alaya-section .section-title span {
+    color: var(--blush);
+  }
+
+  .alaya-section p {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .alaya-section .section-num {
+    color: var(--blush);
+    opacity: 0.4;
+  }
+
+  .alaya-cards {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .alaya-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .alaya-card-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .alaya-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  .alaya-card-text {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 80px;
+    padding-top: 60px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .closing-ornament {
+    font-size: 32px;
+    margin-bottom: 28px;
+    display: block;
+    opacity: 0.4;
+  }
+
+  .closing-text {
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+
+  .closing-text em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .closing-sign {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    letter-spacing: 0.3em;
+    opacity: 0.6;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0;
+    opacity: 0.3;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--ink); }
+  .divider-dot { width: 4px; height: 4px; background: var(--rust); border-radius: 50%; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .cover { padding: 40px 24px 36px; }
+    .main { padding: 48px 24px 80px; }
+    .pull-quote, .alaya-section { margin: 32px -10px; padding: 32px 24px; }
+    .qualities { grid-template-columns: repeat(2, 1fr); }
+    .opener::before { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-deco"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+
+  <div class="cover-content">
+    <p class="cover-label">阅读教育 · 成长规律 · 平常心</p>
+    <h1 class="cover-title">
+      勿忘勿助
+      <em>阅读与成长的分寸</em>
+    </h1>
+    <p class="cover-subtitle">在孩子的教育中，选择往往比努力更重要——方向对了，努力才能转化为成长；方向错了，越努力，有时反而离目标越远。</p>
+    <div class="cover-line"></div>
+    <p class="cover-quote">"该耕耘的时候，不要忘记耕耘；该等待的时候，不要急于拔苗。"</p>
+  </div>
+
+  <div class="cover-footer">
+    <div class="cover-nav">
+      <span>冰山隐喻</span>
+      <span>揠苗助长</span>
+      <span>长期信任</span>
+    </div>
+    <div class="cover-scroll">
+      <div class="scroll-line"></div>
+      <span>向下阅读</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Opener -->
+  <div class="opener">
+    <p>阅读培养本来是为了让孩子亲近书籍、养成习惯，结果却可能在不知不觉中，把孩子越推越远。<em>我们希望孩子越来越亲近阅读，却可能正在消耗那份真正支撑阅读的内在动力。</em></p>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">一</span>
+      <h2 class="section-title">
+        <span>The Drift</span>
+        从乐趣到任务：阅读培养的悄然转向
+      </h2>
+    </div>
+    <p>这些年，越来越多的家长开始重视孩子的阅读，也愿意投入时间和金钱，为孩子选择各种阅读指导课程。毕竟，阅读不仅关系到语文学习，更关系到一个孩子未来的知识积累、思维发展和精神成长。</p>
+    <p>但一个值得警惕的现象是：原本为了培养孩子阅读兴趣、帮助孩子养成阅读习惯而开设的课程，却在实际操作中，越来越容易走向技能训练的方向。阅读从一件孩子可以自主选择、自在享受的乐趣，慢慢变成了一项需要考核进度、展示成果的任务。</p>
+    <p>我们本来希望孩子越来越亲近阅读，结果却可能在不知不觉中，把孩子越推越远。这究竟是哪里出了问题？</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">二</span>
+      <h2 class="section-title">
+        <span>The Iceberg</span>
+        冰山隐喻：水面之上与水面之下
+      </h2>
+    </div>
+    <p>这里面有一个很现实的原因，就是家长对教育投入的心理期待——既然花钱让孩子上阅读指导课，自然希望知道孩子到底进步了没有，课程到底有没有效果。</p>
+    <p>但人的注意力有一个特点：我们往往更容易关注那些能够被直接观察、比较和衡量的东西，而容易忽略那些不容易被察觉、需要较长时间才能显现的变化。放在阅读培养上，这种倾向就非常明显。</p>
+    
+    <div class="qualities">
+      <div class="quality-card">
+        <span class="quality-icon">📊</span>
+        <div class="quality-name">水面之上</div>
+        <div class="quality-desc">识字量、阅读速度、信息提取、内容概括、逻辑分析与表达能力</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">🌊</span>
+        <div class="quality-name">水面之下</div>
+        <div class="quality-desc">亲近感、愉悦感、主动探索的兴趣、阅读习惯与精神世界的积淀</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">🌱</span>
+        <div class="quality-name">真正根基</div>
+        <div class="quality-desc">因为喜欢而主动寻找书读，因为好奇而不断接触新知</div>
+      </div>
+    </div>
+
+    <p>如果把一个孩子的阅读成长看作一座冰山，那么我们平时容易看到的，其实只是浮在水面之上的一小部分。那里是比较容易观察和衡量的阅读技能。但冰山真正庞大的部分，却隐藏在水面之下——那些不容易测量、也不容易在短期内呈现的东西，恰恰决定了阅读这件事能够在他生命中走多远。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">三</span>
+      <h2 class="section-title">
+        <span>The Cost</span>
+        成果导向的代价：当水下根基开始消融
+      </h2>
+    </div>
+    <p>当家长越关注水面之上的成果，机构越需要在水面之上不断浇筑，课程越来越强调技巧训练、知识输出和阶段性验收。</p>
+    
+    <div class="highlight">
+      <p>表面上看起来，水面之上的冰山越来越高，孩子的阅读能力似乎在不断进步；实际上，支撑它的水下部分却可能正在加速消融，那些真正支撑阅读的乐趣、好奇、自在等内在动力，却可能在不知不觉中被消耗。</p>
+    </div>
+
+    <p>好的阅读指导，是让孩子因为能力提升而获得更大的阅读自由，而不是为了提升能力而变得越来越不自由。因为对于孩子来说，能力可以在长期阅读中不断提升，而随着自由一起流失的，还有那份兴趣和主动以及与阅读的情感联系，日后想重新唤起和建立，往往需要付出多得多的努力。</p>
+  </div>
+
+  <!-- Pull Quote -->
+  <div class="pull-quote section" id="pq">
+    <p>阅读培养真正需要关注的，不只是水面之上那些已经呈现出来的能力，更要关注水面之下支撑这些能力的根基。<em>因为喜欢，他会主动寻找书读；因为好奇，他会不断接触新的知识。</em></p>
+  </div>
+
+  <!-- Section 4: Mencius -->
+  <div class="section alaya-section" id="s4">
+    <div class="section-header">
+      <span class="section-num">四</span>
+      <h2 class="section-title">
+        <span>Pulling Seedlings</span>
+        揠苗助长：孟子的启示
+      </h2>
+    </div>
+    <p>《孟子·公孙丑上》中，孟子在谈论浩然之气的培养时说：必有事焉而勿正，心勿忘，勿助长也。无若宋人然。接着，他讲了一个宋国人的故事。</p>
+    <p>宋国有个人，嫌自己田里的禾苗长得太慢，于是把禾苗一棵棵往上拔。拔完以后，他觉得自己帮助禾苗长高了，回到家还兴奋地告诉家人，今天累坏了，因为帮助禾苗生长了。结果第二天，禾苗全都枯死了。</p>
+
+    <div class="alaya-cards">
+      <div class="alaya-card">
+        <span class="alaya-card-icon">☀️</span>
+        <div>
+          <div class="alaya-card-title">禾苗需要的是条件</div>
+          <div class="alaya-card-text">阳光、水分、土壤和时间。种植者可以施肥、浇水、除草，可以为禾苗创造更好的生长条件，却不能直接替代禾苗自身的生长过程。</div>
+        </div>
+      </div>
+      <div class="alaya-card">
+        <span class="alaya-card-icon">🧒</span>
+        <div>
+          <div class="alaya-card-title">孩子成长亦然</div>
+          <div class="alaya-card-text">成人可以引导、帮助和陪伴，却不能用自己的期待代替孩子的成长，更不能因为自己着急，就人为加速成长的进程。</div>
+        </div>
+      </div>
+    </div>
+
+    <p>孟子所说的“勿忘勿助”，恰好揭示了教育中一个非常重要的分寸。“勿忘”是始终不忘应该做的事情；“勿助”是不以外力强行干预成长。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 5 -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">五</span>
+      <h2 class="section-title">
+        <span>Don't Forget, Don't Force</span>
+        勿忘与勿助：教育的分寸
+      </h2>
+    </div>
+    <p>先说“勿忘”。阅读培养当然不能只是把书买回来，往书架上一放，然后期待孩子自然就会喜欢阅读。阅读兴趣需要环境的滋养，需要好的书籍，需要日常的陪伴，也需要适当的引导。</p>
+    <p>家长需要为孩子创造阅读的氛围，机构需要通过专业指导帮助孩子打开阅读的大门——孩子读不懂的时候，要给予帮助；孩子找不到感兴趣的书时，要给予推荐；孩子产生问题时，要引导他思考和探索。</p>
+    <p>再说“勿助”。它针对的是成人心中的那份着急。我们希望孩子尽快喜欢阅读，尽快养成习惯，尽快提升能力，于是忍不住不断增加要求。阅读需要一些要求，但如果不顾孩子的接受程度和成长节奏，一味地在“水面之上”进行浇筑，就可能把阅读变成一种负担，加速“水面之下”的融化，最终可能让整座冰山逐渐消融。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">六</span>
+      <h2 class="section-title">
+        <span>Long-term Trust</span>
+        家长与机构之间的长期信任
+      </h2>
+    </div>
+    <p>归根结底，家长和机构之间需要建立一种长期的信任，能够基于共同的教育认知，对阅读培养的规律和长期价值形成共识，对孩子的成长保持合理的期待。</p>
+    
+    <div class="highlight">
+      <p>阅读培养不是一项能够迅速验收的短期工程，而是一项日久见功、如涓涓细流汇成江海的长期投入。花钱购买阅读指导服务，应该是为孩子寻找一种长期、专业、适宜的阅读陪伴。</p>
+    </div>
+
+    <p>家长需要保持一颗平常心，允许孩子慢一点，允许孩子在阅读中经历探索、尝试和变化。因为兴趣的形成、习惯的养成和素养的积淀，本来就需要时间。能够耐心等待，本身就是对成长规律的尊重。</p>
+    <p>机构也应该珍惜这份信任，不能仅仅为了满足家长对短期成果的期待，就把教学重点过度放在容易展示的能力提升上。机构当然要重视“水面之上”的阅读能力，但更应该把这些提升放在阅读成长的整体目标中去考量，帮助家长发现和理解：孩子在阅读兴趣、阅读习惯、自主性以及内在素养方面，正在悄然发生着怎样的变化。</p>
+  </div>
+
+  <!-- Pull Quote 2 -->
+  <div class="pull-quote section" id="pq2">
+    <p>我们太希望孩子尽快成长，太希望自己的付出能够尽快得到回报，以至于不知不觉中，把成长变成了一项需要完成的任务，把过程变成了可以衡量的指标，把长期积累变成了短期验收。<em>但成长从来不是一件可以完全按照成人意愿来安排的事情。</em></p>
+  </div>
+
+  <!-- Section 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">七</span>
+      <h2 class="section-title">
+        <span>Ordinary Mind</span>
+        平常心：守护成长发生的可能
+      </h2>
+    </div>
+    <p>其实，阅读教育所揭示的问题，并不只存在于阅读领域。在孩子的成长过程中，我们常常会看到类似的现象：希望孩子爱上运动，于是不断给他安排训练；希望孩子培养兴趣，于是把兴趣班排得满满当当；希望孩子学会独立，于是又忍不住替他安排好一切。</p>
+    <p>禾苗有自己的生长节奏，花朵有自己的开放时节，孩子也有自己的成长规律。我们需要做的，是为禾苗提供适宜的土壤、水分和阳光，而不是因为着急看到它长高，就伸手把它拔起来。</p>
+    <p>很多真正重要的成长，发生的时候并没有明显的声响。也许某一天，一本书突然成为孩子打开新世界的钥匙；也许某一次阅读，让他开始关注一个以前从未想过的问题；也许某个看似平常的阅读瞬间，在他的心里留下了长久的印象。这些变化，往往无法被我们提前安排，也无法按照课程进度表准时出现。</p>
+    <p>但只要我们一直在创造适宜的条件，持续给予孩子滋养，它们就可能在某个时候自然发生——该耕耘的时候，不要忘记耕耘；该等待的时候，不要急于拔苗。</p>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing section" id="closing">
+    <span class="closing-ornament">✦</span>
+    <p class="closing-text">
+      让孩子学会阅读，是一种能力的培养；让孩子爱上阅读，是一种内在情感的唤醒；而<em>让阅读成为孩子一生的习惯</em>，才是阅读教育真正的成功。
+    </p>
+    <p class="closing-sign">· 勿忘勿助 · 阅读与成长的分寸 ·</p>
+  </div>
+
+</main>
+
+<script>
+  // Intersection Observer 滚动渐入效果
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
